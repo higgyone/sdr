@@ -1,0 +1,24 @@
+# Same environment on every machine, so code behaves identically.
+#
+#   conda env create -f environment.yml      (first time)
+#   conda env update -f environment.yml      (after this file changes)
+#   conda activate sdr
+#
+# If you already use radioconda you can instead `conda install` these
+# packages into it; the important part is that all machines match.
+name: sdr
+channels:
+  - conda-forge
+dependencies:
+  # Any Python 3.11+ works; the code uses nothing newer. Leaving it open
+  # lets conda pick the newest version that UHD is built for. Run
+  # `python -m scripts.check_setup` on each machine and pin an exact
+  # version here (e.g. python=3.12) if they ever end up different.
+  - python>=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pytest
+  # UHD = Ettus driver + Python bindings. Only *needed* on the radio machine,
+  # but installing it on the offline machine too keeps the envs identical.
+  - uhd
