@@ -1,7 +1,6 @@
 """Signal-processing building blocks.
 
-All of these are yours. They're small, but each is a core SDR idea, so
-it's worth understanding them properly rather than copy-pasting.
+Each function is small but covers a core SDR idea.
 tests/test_dsp.py checks them with synthetic signals where the right
 answer is known.
 """
@@ -14,11 +13,11 @@ import numpy as np
 def power_db(samples: np.ndarray) -> np.ndarray:
     """Instantaneous power of each sample, in dB.
 
-    TODO (you): power = |x|^2 = I^2 + Q^2. Convert with 10*log10.
+    TODO: power = |x|^2 = I^2 + Q^2. Convert with 10*log10.
     Add a tiny epsilon (e.g. 1e-20) before the log. Why?
 
-    For the garage door remote (on/off keying) this alone, plotted over
-    time, will show you the bits.
+    For on/off-keyed (OOK) signals this alone, plotted over time,
+    shows the bits.
     """
     raise NotImplementedError("power_db")
 
@@ -34,7 +33,7 @@ def power_spectrum(
     Returns ``(freqs_hz, psd_db)``, both length fft_size, with freqs in
     absolute Hz (center_freq added) running low to high.
 
-    TODO (you):
+    TODO:
       1. Chop ``samples`` into blocks of fft_size (drop the leftover).
       2. Multiply each block by a window (np.hanning). Try it with and
          without later and look at the difference.
@@ -60,10 +59,10 @@ def spectrogram(
     Returns ``(times_s, freqs_hz, sxx_db)`` with sxx_db shaped
     (num_blocks, fft_size). freqs are relative to centre (baseband).
 
-    TODO (you): same steps as power_spectrum but DON'T average across
+    TODO: same steps as power_spectrum but DON'T average across
     blocks: each block becomes one row. times_s is the start time of each
     block (block index * fft_size / sample_rate).
 
-    (scipy.signal.spectrogram exists. Write your own first, then compare.)
+    (scipy.signal.spectrogram is a useful cross-check.)
     """
     raise NotImplementedError("spectrogram")

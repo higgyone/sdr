@@ -11,7 +11,7 @@ def make_tone(freq_offset_hz, sample_rate, n, amplitude=0.5):
 
 
 def make_ook(bits, bit_duration_s, freq_offset_hz, sample_rate, noise=0.01, seed=0):
-    """On-off keying, like a garage remote: carrier on for 1, off for 0."""
+    """On-off keying, as used by many simple remotes: carrier on for 1, off for 0."""
     spb = int(round(bit_duration_s * sample_rate))
     envelope = np.repeat(np.asarray(bits, dtype=np.float32), spb)
     carrier = make_tone(freq_offset_hz, sample_rate, envelope.size, amplitude=0.5)

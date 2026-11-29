@@ -5,15 +5,14 @@ File format
 We use the SigMF convention (https://sigmf.org) because other tools
 (inspectrum, Universal Radio Hacker, GNU Radio) can open it directly:
 
-    captures/garage_433M.sigmf-data   raw samples, no header
-    captures/garage_433M.sigmf-meta   JSON: sample rate, centre freq, notes...
+    captures/capture_433M.sigmf-data   raw samples, no header
+    captures/capture_433M.sigmf-meta   JSON: sample rate, centre freq, notes...
 
 Samples are stored as interleaved little-endian float32: I0, Q0, I1, Q1, ...
 SigMF calls this datatype "cf32_le". In numpy that is exactly ``np.complex64``,
 which is what makes reading and writing it short.
 
-The metadata helpers are done for you. The two functions that touch the
-sample data (``save_iq`` and ``load_iq``) are yours to write.
+The metadata helpers are complete; the sample-data functions are TODO.
 """
 
 from __future__ import annotations
@@ -55,7 +54,7 @@ def write_metadata(
     description: str = "",
     **extra,
 ) -> Path:
-    """Write the .sigmf-meta JSON next to the data file. (Done for you.)
+    """Write the .sigmf-meta JSON next to the data file.
 
     ``extra`` keys (e.g. gain=40, hardware="B200") are stored under
     ``global`` with an ``sdr:`` prefix so you can record anything useful.
@@ -66,7 +65,7 @@ def write_metadata(
             "core:sample_rate": float(sample_rate),
             "core:version": "1.0.0",
             "core:description": description,
-            "core:recorder": "higgyone/sdr",
+            "core:recorder": "sdrlib",
             **{f"sdr:{k}": v for k, v in extra.items()},
         },
         "captures": [
@@ -85,7 +84,7 @@ def write_metadata(
 
 
 def read_metadata(path: str | Path) -> dict:
-    """Read a .sigmf-meta file and return a flat, friendly dict. (Done for you.)
+    """Read a .sigmf-meta file and return a flat, friendly dict.
 
     Returns keys: sample_rate, center_freq, datatype, description, plus
     any ``sdr:*`` extras with the prefix removed.
@@ -121,7 +120,7 @@ def save_iq(
 
     Returns the path of the .sigmf-data file.
 
-    TODO (you):
+    TODO:
       1. Make sure ``samples`` is SAMPLE_DTYPE (np.complex64). Think about
          why: a B200 gives complex64, but numpy maths often produces
          complex128, which would double the file size and break the format.
@@ -130,7 +129,7 @@ def save_iq(
       3. Call ``write_metadata(...)`` with the same arguments.
       4. Return the data path.
     """
-    raise NotImplementedError("save_iq: your first job, see docstring")
+    raise NotImplementedError("save_iq: see docstring")
 
 
 def load_iq(
@@ -148,15 +147,15 @@ def load_iq(
     Returns ``(samples, meta)`` where samples is a complex64 array and
     meta is the dict from ``read_metadata``.
 
-    TODO (you):
+    TODO:
       1. Read the metadata and check meta["datatype"] == DATATYPE.
       2. Read the samples with ``np.fromfile``. It has ``dtype``, ``count``
          and ``offset`` arguments. Careful: its ``offset`` is in BYTES.
          How many bytes is one complex64 sample?
       3. Return (samples, meta).
 
-    Why offset/count matter: a 10 s capture at 2 MS/s is 160 MB. Later you
-    will want to load just the bit around a button press.
+    Why offset/count matter: a 10 s capture at 2 MS/s is 160 MB. Loading
+    only the region of interest keeps memory use small.
     """
     raise NotImplementedError("load_iq: see docstring")
 
@@ -164,7 +163,7 @@ def load_iq(
 def num_samples(path: str | Path) -> int:
     """How many samples are in a recording, without loading it.
 
-    TODO (you): file size in bytes / bytes per sample. ``Path.stat().st_size``
+    TODO: file size in bytes / bytes per sample. ``Path.stat().st_size``
     and ``np.dtype(SAMPLE_DTYPE).itemsize`` will help.
     """
     raise NotImplementedError("num_samples: see docstring")

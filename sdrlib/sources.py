@@ -1,20 +1,20 @@
 """Where samples come from.
 
 The point of this module: every later script (spectrum viewer, OOK
-demodulator for the garage door, Zigbee decoder...) asks a *SampleSource*
+demodulator, packet decoder...) asks a *SampleSource*
 for samples and doesn't care whether they come from the B200 or a file.
-That's what lets you write and test code on the coding laptop using
-recordings, then run the exact same code live on the radio laptop.
+Code can be developed and tested against recordings on any machine,
+then run unchanged against the live radio.
 
     with open_source("b200", center_freq=433.92e6, sample_rate=2e6, gain=40) as src:
         chunk = src.read(65536)
 
-    with open_source("captures/garage_433M") as src:
+    with open_source("captures/capture_433M") as src:
         chunk = src.read(65536)
 
-``open_source`` and the base class are done. ``FileSource`` and
-``B200Source`` are yours to fill in. Do FileSource first: it needs no
-hardware and the tests in tests/test_sources.py tell you when it works.
+``open_source`` and the base class are complete. ``FileSource`` and
+``B200Source`` are TODO. FileSource needs no hardware and is covered by
+tests/test_sources.py.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from sdrlib import iq_file
 
 
 class SampleSource(ABC):
-    """Common interface. (Done for you.)
+    """Common interface.
 
     Every source has ``sample_rate`` and ``center_freq`` attributes (floats,
     Hz) and a ``read(n)`` method returning a complex64 array.
@@ -49,7 +49,7 @@ class SampleSource(ABC):
         """Release the device / file. Override if there's anything to release."""
 
     # Lets you write `with open_source(...) as src:` so close() always runs,
-    # even if your code crashes halfway through.
+    # even if the code inside raises.
     def __enter__(self):
         return self
 
@@ -62,7 +62,7 @@ class FileSource(SampleSource):
 
     def __init__(self, path: str | Path, loop: bool = False):
         """
-        TODO (you):
+        TODO:
           1. Store the path. Read the metadata (iq_file.read_metadata) and
              set self.sample_rate and self.center_freq from it.
           2. Keep a read position (in samples), starting at 0.
@@ -74,7 +74,7 @@ class FileSource(SampleSource):
 
     def read(self, n: int) -> np.ndarray:
         """
-        TODO (you):
+        TODO:
           1. Use iq_file.load_iq(path, offset=position, count=n).
           2. Advance the position by however many samples you actually got.
           3. If loop is True and you got fewer than n, go back to 0 and read
@@ -87,8 +87,8 @@ class FileSource(SampleSource):
 class B200Source(SampleSource):
     """Live samples from the Ettus B200 via UHD's Python bindings.
 
-    Only works on the radio laptop. ``uhd`` is imported inside __init__ so
-    that merely importing this module works on the coding laptop.
+    Only works on the radio machine. ``uhd`` is imported inside __init__ so
+    that merely importing this module works on the offline machine.
     """
 
     def __init__(
@@ -100,7 +100,7 @@ class B200Source(SampleSource):
         antenna: str = "RX2",
     ):
         """
-        TODO (you), in this order:
+        TODO, in this order:
           1. ``import uhd`` here (not at the top of the file). Why?
           2. Create the device: ``uhd.usrp.MultiUSRP(device_args)``.
           3. Configure channel 0: ``set_rx_rate``, ``set_rx_freq`` (takes a
@@ -126,7 +126,7 @@ class B200Source(SampleSource):
 
     def read(self, n: int) -> np.ndarray:
         """
-        TODO (you):
+        TODO:
           ``streamer.recv(buffer, metadata)`` fills at most
           ``streamer.get_max_num_samps()`` samples per call, so you need a
           loop that keeps calling it until you have n samples.
@@ -141,14 +141,14 @@ class B200Source(SampleSource):
 
     def close(self) -> None:
         """
-        TODO (you): send a StreamCMD with StreamMode.stop_cont so the B200
+        TODO: send a StreamCMD with StreamMode.stop_cont so the B200
         stops streaming cleanly.
         """
         raise NotImplementedError("B200Source.close")
 
 
 def open_source(spec: str, **kwargs) -> SampleSource:
-    """Pick a source from a string. (Done for you.)
+    """Pick a source from a string.
 
     ``"b200"`` (or anything starting with "type=" / "serial=") opens the
     radio, passing kwargs to B200Source. Anything else is treated as a

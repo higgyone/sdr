@@ -1,57 +1,52 @@
 # sdr
 
-Experiments with an Ettus B200: first goal is reverse-engineering an RF
-garage door remote, later raw frames from a 2.4 GHz sensor.
+Python tools for capturing and analysing IQ recordings from an Ettus B200.
 
 ## Layout
 
 ```
-sdrlib/            shared code, imported by scripts
+sdrlib/            shared library
   iq_file.py       save/load recordings (SigMF: .sigmf-data + .sigmf-meta)
   sources.py       B200Source / FileSource behind one read(n) interface
   dsp.py           power, spectrum, spectrogram
 scripts/
-  check_setup.py   environment + device check (complete)
-  capture.py       B200 -> recording            (radio laptop)
-  view.py          plot a recording             (either laptop)
-tests/             pytest: tells you when each piece works
-captures/          recordings live here, git-ignored
-docs/NEXT_STEPS.md what to implement, in order
+  check_setup.py   environment and device check
+  capture.py       B200 -> recording
+  view.py          plot a recording
+tests/             pytest suite
+captures/          recordings (git-ignored)
+docs/NEXT_STEPS.md implementation order
 ```
 
-Files marked "done for you" are plumbing. Anything raising
-`NotImplementedError` is yours, with a TODO list in its docstring.
+Functions that raise `NotImplementedError` are still to be written; each
+has a TODO list in its docstring.
 
-## Two laptops
+## Working with and without the radio
 
-| | Radio laptop | Coding laptop |
-|---|---|---|
-| B200 attached | yes | no |
-| `capture.py` | yes | no |
-| `view.py`, tests, analysis | yes | yes |
+Everything reads samples through a `SampleSource`, so analysis code runs
+the same on a recording as on the live B200. Only `capture.py` and
+`B200Source` need the hardware. Recordings are large and git-ignored:
+move `captures/*.sigmf-*` between machines by USB or a shared folder.
 
-Code syncs with git. Recordings are big and git-ignored: copy
-`captures/*.sigmf-*` across by USB or a cloud folder.
-
-## Setup (both laptops, Windows, from the Miniforge/radioconda prompt)
+## Setup (Windows, Miniforge/radioconda prompt)
 
 ```
-git clone https://github.com/higgyone/sdr
+git clone <repo-url>
 cd sdr
 conda env create -f environment.yml
 conda activate sdr
 python -m scripts.check_setup
 ```
 
-Radio laptop only, once: `uhd_images_downloader`, then plug in the B200
-(USB 3 port) and `uhd_find_devices` should list it.
+On the machine with the B200, run `uhd_images_downloader` once, plug the
+B200 into a USB 3 port, and check that `uhd_find_devices` lists it.
 
-## Running things
+## Running
 
-Always from the repo root, with `python -m`:
+From the repo root:
 
 ```
-pytest -v                                   # progress meter
+pytest -v
 python -m scripts.capture --freq 433.92e6 --seconds 5 --out captures/test
 python -m scripts.view captures/test
 ```

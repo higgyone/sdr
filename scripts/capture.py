@@ -1,13 +1,13 @@
-"""Record IQ from the B200 to a SigMF file.   (Radio laptop.)
+"""Record IQ from the B200 to a SigMF file.   (Needs the B200.)
 
     python -m scripts.capture --freq 433.92e6 --rate 2e6 --gain 40 --seconds 5 \
-        --out captures/garage_433M --note "remote button A, 1 m away"
+        --out captures/capture_433M --note "button press, 1 m away"
 
-Then copy captures/garage_433M.sigmf-* to the coding laptop (USB / cloud
-folder; they're git-ignored on purpose) and open them with scripts/view.py.
+Recordings are git-ignored; copy captures/*.sigmf-* between machines by
+USB or a shared folder, then open them with scripts/view.py.
 
-The argument parsing is done. main() is a short list of TODOs that glue
-together pieces you write in sdrlib.
+Argument parsing is complete; main() is a TODO list that glues together
+the sdrlib pieces.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def parse_args(argv=None) -> argparse.Namespace:
 def main(argv=None) -> None:
     args = parse_args(argv)
 
-    # TODO (you):
+    # TODO:
     # 1. Work out how many samples you need from --seconds and --rate.
     #    Print it, and the file size it will make (8 bytes per sample).
     #    Sanity check: 5 s at 2 MS/s is 80 MB.

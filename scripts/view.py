@@ -1,15 +1,14 @@
-"""Look at a recording.   (Either laptop.)
+"""Look at a recording.   (Any machine.)
 
-    python -m scripts.view captures/garage_433M
-    python -m scripts.view captures/garage_433M --start 1.2 --length 0.5
+    python -m scripts.view captures/capture_433M
+    python -m scripts.view captures/capture_433M --start 1.2 --length 0.5
 
 Shows three plots stacked:
   1. power vs time       -> when did something transmit? (button presses)
   2. spectrogram         -> at what frequency, and how did it change?
   3. average spectrum    -> where exactly is the carrier?
 
-The CLI is done. The plotting is yours, using the functions you write in
-sdrlib.dsp.
+The CLI is complete; the plotting in main() is TODO, using sdrlib.dsp.
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ def parse_args(argv=None) -> argparse.Namespace:
 def main(argv=None) -> None:
     args = parse_args(argv)
 
-    # TODO (you):
+    # TODO:
     # 1. Read the metadata first (iq_file.read_metadata) to get the
     #    sample rate, then convert --start/--length (seconds) into
     #    offset/count (samples) and call iq_file.load_iq.
