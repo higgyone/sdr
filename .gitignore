@@ -1,0 +1,19 @@
+# IQ recordings are big: keep them out of git, move them by USB / cloud folder
+captures/*
+!captures/.gitkeep
+*.sigmf-data
+*.cfile
+*.iq
+*.raw
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,20 @@
+# Same environment on both laptops, so code behaves identically.
+#
+#   conda env create -f environment.yml      (first time)
+#   conda env update -f environment.yml      (after this file changes)
+#   conda activate sdr
+#
+# If you already use radioconda you can instead `conda install` these
+# packages into it; the important part is that both laptops match.
+name: sdr
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pytest
+  # UHD = Ettus driver + Python bindings. Only *needed* on the radio laptop,
+  # but installing it on the coding laptop too keeps the envs identical.
+  - uhd
